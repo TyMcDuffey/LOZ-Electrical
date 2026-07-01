@@ -1,0 +1,40 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LeadCTA from '../../components/LeadCTA.astro';
+const pages = await getCollection('costPages');
+const withSvc = await Promise.all(pages.map(async (p) => ({ p, svc: await getEntry(p.data.service) })));
+---
+<BaseLayout title="What Electrical Work Costs at Lake of the Ozarks | LOZ Electrical"
+  description="Honest cost guidance for Lake of the Ozarks electrical work: dock wiring, panel upgrades, generators, EV chargers, and more — factors, ranges, and how quotes work."
+  canonical="/costs/" breadcrumbs={[{ name: 'Costs', url: '/costs/' }]}>
+  <section class="hero">
+    <h1>What Electrical Work Costs at the Lake</h1>
+    <p class="value-prop">Straight answers about money. Every range we publish is calibrated with
+    the licensed Lake electricians who actually do the work — and where we don't have a confirmed
+    number yet, we say so instead of guessing.</p>
+  </section>
+  <section>
+    <h2>How electricians charge here</h2>
+    <p>Most Lake-area electrical work is quoted one of three ways: a service-call rate plus time
+    and materials for repairs and troubleshooting; a flat project quote for defined jobs like a
+    panel swap, dock rewire, or generator install; and per-opening or per-square-foot pricing on
+    new construction. Every legitimate quote should spell out what's included, who pulls the
+    permit, and what would change the price. If a bid is dramatically lower than the others, ask
+    what it leaves out — at the Lake, the answer is usually the permit, the ground-fault
+    protection, or both.</p>
+  </section>
+  {withSvc.length > 0 && (
+    <div class="grid full">
+      {withSvc.map(({ p, svc }) => (
+        <a class="card" href={`/costs/${p.id}/`}>
+          <h3>{svc.data.title} cost</h3>
+          <p>{p.data.rangeSummary.slice(0, 110)}…</p>
+        </a>
+      ))}
+    </div>
+  )}
+  <p class="verify">More cost breakdowns are publishing as calibration with our partner
+  electricians completes — panel upgrades, generators, EV chargers, hot tubs, and rewires are next.</p>
+  <LeadCTA />
+</BaseLayout>

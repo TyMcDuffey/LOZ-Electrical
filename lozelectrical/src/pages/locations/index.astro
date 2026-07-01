@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LeadCTA from '../../components/LeadCTA.astro';
+const locations = await getCollection('locations');
+locations.sort((a,b) => a.data.town.localeCompare(b.data.town));
+---
+<BaseLayout title="Service Area — Lake of the Ozarks Electrician Referrals | LOZ Electrical"
+  description="Electrician referrals across Camden, Miller, and Morgan counties: Osage Beach, Lake Ozark, Camdenton, Sunrise Beach, Four Seasons, Laurie, Linn Creek, Eldon, and beyond."
+  canonical="/locations/" breadcrumbs={[{ name: 'Service Area', url: '/locations/' }]}>
+  <section class="hero">
+    <h1>Where We Arrange Electrical Work</h1>
+    <p class="value-prop">Cove to cove — the whole Lake of the Ozarks region across Camden,
+    Miller, and Morgan counties. Pick your town for local permit info, common jobs, and a
+    fast match with a licensed electrician who works your side of the lake.</p>
+  </section>
+  <div class="grid full">
+    {locations.map((l) => (
+      <a class="card" href={`/locations/${l.data.slug}/`}>
+        <h3>{l.data.town}, MO</h3>
+        <p>{l.data.county} County · {l.data.localIntro.slice(0, 110)}…</p>
+      </a>
+    ))}
+  </div>
+  <p>Not seeing your cove? We arrange work across the whole lake region — Gravois Mills, Rocky
+  Mount, Kaiser, Roach, Climax Springs, Greenview, Brumley, and everywhere between.
+  <a href="/contact/">Tell us where you are.</a></p>
+  <LeadCTA />
+</BaseLayout>

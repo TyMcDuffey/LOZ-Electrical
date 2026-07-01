@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const articles = await getCollection('articles');
+---
+<BaseLayout title="Lake of the Ozarks Electrical Guides & Resources | LOZ Electrical"
+  description="Plain-English guides to Lake of the Ozarks electrical topics: permits by jurisdiction, dock code, problem panels, and what homeowners can legally do themselves."
+  canonical="/resources/" breadcrumbs={[{ name: 'Resources', url: '/resources/' }]}>
+  <section class="hero">
+    <h1>Guides &amp; Resources</h1>
+    <p class="value-prop">Plain-English answers to the questions Lake homeowners actually ask —
+    permits, code, problem panels, and dock rules. No fluff, sources verified, updated with dates shown.</p>
+  </section>
+  {articles.length > 0 ? (
+    <div class="grid full">
+      {articles.map((a) => (
+        <a class="card" href={`/resources/${a.data.slug}/`}>
+          <h3>{a.data.title}</h3>
+          <p>{a.data.directAnswer.slice(0, 120)}…</p>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <p>First guides are in final verification now — the Lake-wide permit matrix, NEC 555 in plain
+    English, and the Ameren dock permit walkthrough publish first. <a href="/dock-electrical-safety/">
+    Start with the dock safety pillar</a> in the meantime.</p>
+  )}
+</BaseLayout>

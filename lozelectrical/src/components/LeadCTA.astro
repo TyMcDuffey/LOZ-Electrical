@@ -1,0 +1,25 @@
+---
+import { SITE } from '../config/site';
+interface Props {
+  town?: string;
+  service?: string;
+}
+const { town, service = 'electrical work' } = Astro.props;
+const where = town ? ` in ${town}` : ' at the Lake';
+---
+<aside class="lead-cta" aria-label="Get a quote">
+  <h2>Need {service}{where}?</h2>
+  <p>One call or text. We match you with a licensed local electrician who actually
+     answers — and your info goes to <strong>one</strong> contractor, never auctioned to five.</p>
+  <div class="cta-row">
+    <a class="btn btn--call" href={`tel:${SITE.trackingTel}`}>Call {SITE.trackingTelDisplay}</a>
+    <a class="btn btn--text" href={`sms:${SITE.textTel}`}>Text a photo</a>
+    <a class="btn btn--form" href="/contact/">Request a quote</a>
+  </div>
+  <ul class="trust-row">
+    <li>Independent, licensed Missouri electrical contractors</li>
+    <li>Local — Lake of the Ozarks, born and raised</li>
+    <li>Free to homeowners. No call centers. No spam.</li>
+  </ul>
+  <p class="micro-disclosure">{SITE.disclosureShort}</p>
+</aside>

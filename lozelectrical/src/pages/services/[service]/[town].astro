@@ -1,0 +1,92 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LeadCTA from '../../../components/LeadCTA.astro';
+import OneCall from '../../../components/OneCall.astro';
+import { SITE } from '../../../config/site';
+
+export async function getStaticPaths() {
+  const combos = await getCollection('serviceLocations');
+  return Promise.all(
+    combos.map(async (entry) => {
+      const svc = await getEntry(entry.data.service);
+      const loc = await getEntry(entry.data.location);
+      return {
+        params: { service: svc.data.slug, town: loc.data.slug },
+        props: { entry, svc, loc },
+      };
+    })
+  );
+}
+
+const { entry, svc, loc } = Astro.props;
+const url = `/services/${svc.data.slug}/${loc.data.slug}/`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'Service',
+    name: `${svc.data.title} in ${loc.data.town}, MO`,
+    serviceType: svc.data.title,
+    areaServed: { '@type': 'Place', name: `${loc.data.town}, MO` },
+    provider: { '@type': 'Organization', name: SITE.brand, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: entry.data.faqs.map((f) => ({
+      '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<BaseLayout
+  title={entry.data.metaTitle}
+  description={entry.data.metaDescription}
+  canonical={url}
+  jsonLd={jsonLd}
+  breadcrumbs={[
+    { name: 'Services', url: '/services/' },
+    { name: svc.data.title, url: `/services/${svc.data.slug}/` },
+    { name: loc.data.town, url },
+  ]}
+>
+  <section class="hero">
+    <h1>{svc.data.title} in {loc.data.town}, MO</h1>
+    <div class="cta-row">
+      <a class="btn btn--call" href={`tel:${SITE.trackingTel}`}>Call {SITE.trackingTelDisplay}</a>
+      <a class="btn btn--text" href={`sms:${SITE.textTel}`}>Text a photo</a>
+    </div>
+    <p class="micro-disclosure" style="color:#5b7278">{SITE.disclosureShort}</p>
+  </section>
+
+  <section class="local-angle"><p>{entry.data.localAngle}</p></section>
+
+  <section class="whats-involved">
+    <h2>What's involved</h2>
+    <ul>{svc.data.signsYouNeedIt.slice(0, 4).map((s) => <li>{s}</li>)}</ul>
+    <p><a href={`/services/${svc.data.slug}/`}>Read the full {svc.data.title.toLowerCase()} guide →</a></p>
+  </section>
+
+  <section class="permits">
+    <h2>Permits in {loc.data.town}</h2>
+    <p>
+      <strong>{loc.data.permitAuthority.name}</strong> — {loc.data.permitAuthority.phone}.
+      Verify requirements before work begins.
+      <em> Last verified: {loc.data.permitAuthority.verifiedDate}.</em>
+    </p>
+  </section>
+
+  {svc.data.costPage && (
+    <p class="cost-note">
+      Wondering about price? See <a href={svc.data.costPage}>what {svc.data.title.toLowerCase()} costs at the Lake</a>.
+    </p>
+  )}
+
+  <OneCall />
+
+  <section class="faq">
+    <h2>Frequently asked</h2>
+    {entry.data.faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </section>
+
+  <LeadCTA town={loc.data.town} service={svc.data.title.toLowerCase()} />
+</BaseLayout>

@@ -1,0 +1,102 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LeadCTA from '../../components/LeadCTA.astro';
+import OneCall from '../../components/OneCall.astro';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((entry) => ({ params: { service: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const related = await Promise.all(data.relatedLocations.map((r) => getEntry(r)));
+const combos = await getCollection('serviceLocations', (c) => c.data.service.id === entry.id);
+const comboLinks = await Promise.all(
+  combos.map(async (c) => {
+    const loc = await getEntry(c.data.location);
+    return { town: loc.data.town, url: `/services/${data.slug}/${loc.data.slug}/` };
+  })
+);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'Service',
+    name: data.title, serviceType: data.title,
+    areaServed: { '@type': 'Place', name: 'Lake of the Ozarks, MO' },
+    provider: { '@type': 'Organization', name: SITE.brand, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: data.faqs.map((f) => ({
+      '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<BaseLayout
+  title={data.metaTitle}
+  description={data.metaDescription}
+  canonical={`/services/${data.slug}/`}
+  jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'Services', url: '/services/' }, { name: data.title, url: `/services/${data.slug}/` }]}
+>
+  <section class="hero">
+    <h1>{data.title}</h1>
+    <p class="value-prop">{data.valueProp}</p>
+    <div class="cta-row">
+      <a class="btn btn--call" href={`tel:${SITE.trackingTel}`}>Call {SITE.trackingTelDisplay}</a>
+      <a class="btn btn--text" href={`sms:${SITE.textTel}`}>Text a photo</a>
+      <a class="btn btn--form" href="/contact/">Request a quote</a>
+    </div>
+    <p class="micro-disclosure" style="color:#5b7278">{SITE.disclosureShort}</p>
+  </section>
+
+  <section class="lake-angle">
+    <h2>Why this is different at the Lake</h2>
+    <p>{data.lakeAngle}</p>
+  </section>
+
+  <article class="body"><Content /></article>
+
+  <section class="signs">
+    <h2>Signs you need it</h2>
+    <ul>{data.signsYouNeedIt.map((s) => <li>{s}</li>)}</ul>
+  </section>
+
+  <section class="code-notes">
+    <h2>Code &amp; permits</h2>
+    <p>{data.codeNotes}</p>
+  </section>
+
+  <section class="cost">
+    <h2>What it costs</h2>
+    <table class="cost-factors">
+      <tbody>
+        {data.costFactors.map((c) => <tr><th>{c.factor}</th><td>{c.note}</td></tr>)}
+      </tbody>
+    </table>
+    {data.costRange && <p class="range">Typical range: <strong>{data.costRange}</strong></p>}
+    {data.costPage && <p><a href={data.costPage}>See the full cost breakdown →</a></p>}
+  </section>
+
+  <OneCall />
+
+  <section class="related-locations">
+    <h2>Where we arrange this work</h2>
+    <p>
+      {related.map((loc) => <a class="mm-chip" href={`/locations/${loc.data.slug}/`}>{loc.data.town}</a>)}
+      {comboLinks.map((c) => <a class="mm-chip" href={c.url}>{c.town} · {data.title.split(' ')[0]}</a>)}
+    </p>
+  </section>
+
+  <section class="faq">
+    <h2>Frequently asked</h2>
+    {data.faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </section>
+
+  <LeadCTA service={data.title.toLowerCase()} />
+</BaseLayout>

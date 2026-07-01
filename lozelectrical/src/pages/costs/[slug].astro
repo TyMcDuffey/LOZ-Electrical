@@ -1,0 +1,70 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LeadCTA from '../../components/LeadCTA.astro';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('costPages');
+  return pages.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { data } = entry;
+const svc = await getEntry(data.service);
+const width = { low: '30%', med: '62%', high: '95%' };
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: data.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+---
+<BaseLayout title={data.metaTitle} description={data.metaDescription}
+  canonical={`/costs/${entry.id}/`} jsonLd={jsonLd} noindex={!data.calibrated}
+  breadcrumbs={[{ name: 'Costs', url: '/costs/' }, { name: svc.data.title, url: `/costs/${entry.id}/` }]}>
+
+  <section class="hero">
+    <h1>What Does {svc.data.title} Cost at Lake of the Ozarks?</h1>
+    <p class="value-prop">{data.rangeSummary}</p>
+  </section>
+
+  {!data.calibrated && (
+    <div class="safety"><strong>Ranges being calibrated.</strong> We publish numbers only after
+    confirming them with the licensed Lake electricians who actually do this work. Bracketed
+    figures below are placeholders until that calibration is complete — call or text for a
+    real number on your specific job.</div>
+  )}
+
+  <section>
+    <h2>What moves the number</h2>
+    {data.factors.map((f) => (
+      <div style="margin:.9rem 0;">
+        <strong style="font-family:var(--display)">{f.factor}</strong>
+        <div style="background:#e2ebec;border-radius:6px;height:10px;margin:.3rem 0;max-width:28rem;">
+          <div style={`background:var(--water);height:10px;border-radius:6px;width:${width[f.impact]}`}></div>
+        </div>
+        <p style="margin:.2rem 0;font-size:.95rem;">{f.note}</p>
+      </div>
+    ))}
+  </section>
+
+  <section>
+    <h2>Three real-world scenarios</h2>
+    {data.scenarios.map((s) => (<div><h3>{s.label}</h3><p>{s.body}</p></div>))}
+  </section>
+
+  <section>
+    <h2>Why we publish ranges, not prices</h2>
+    <p>Two reasons. First, honesty: no one can quote a dock or a panel they haven't seen, and a
+    site that pretends otherwise is guessing with your money. Second, research is on the side of
+    openness — buyers trust businesses more, and buy more readily, when costs are explained rather
+    than hidden. So we show you what moves the number, give honest ranges once our partner
+    electricians confirm them, and let the contractor who sees your job give you the real quote.</p>
+  </section>
+
+  <section class="faq">
+    <h2>Cost questions</h2>
+    {data.faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </section>
+
+  <p><a href={`/services/${svc.data.slug}/`}>← Everything about {svc.data.title.toLowerCase()} at the Lake</a></p>
+  <LeadCTA service={svc.data.title.toLowerCase()} />
+</BaseLayout>

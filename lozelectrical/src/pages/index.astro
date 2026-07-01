@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OneCall from '../components/OneCall.astro';
+import { SITE } from '../config/site';
+
+const services = await getCollection('services');
+const order = ['dock-wiring','electrical-repair','panel-upgrades','generator-installation','electrical-inspections','vacation-rental-electrical','new-construction-wiring','ev-charger-installation'];
+services.sort((a, b) => order.indexOf(a.data.slug) - order.indexOf(b.data.slug));
+const locations = await getCollection('locations');
+locations.sort((a, b) => a.data.town.localeCompare(b.data.town));
+
+const faqs = [
+  { q: 'Is LOZ Electrical an electrician?', a: 'No — and we say so everywhere. We are a free local referral service: we know which licensed Lake of the Ozarks electricians do excellent work and actually answer the phone, and we connect you with one. The contractor carries the license and insurance and does the work; you deal with them directly.' },
+  { q: 'What does this cost me?', a: 'Nothing. The matching is free to homeowners — no fees, no markups, no subscription. You pay the electrician for the work they do, exactly as if you had found them yourself.' },
+  { q: 'How is this different from Angi or HomeAdvisor?', a: 'One way that matters: your information goes to one licensed local electrician matched to your job — never sold to a list of contractors who blast your phone. National lead platforms auction your project to multiple bidders; we make one good local match and get out of the way.' },
+  { q: 'How fast will someone respond?', a: 'Fast matters more than anything in this business, and it is the entire reason this service exists. Call or text and we work on your match immediately; if we miss your call, you get a text back within minutes. Peak summer weekends are the hardest window on any Lake calendar — we will always tell you the honest timing.' },
+  { q: 'What areas do you cover?', a: 'The whole Lake of the Ozarks region across Camden, Miller, and Morgan counties — Osage Beach, Lake Ozark, Camdenton, Sunrise Beach, Four Seasons, Laurie, Linn Creek, Eldon, and the coves and communities between. If you are on or near the lake, you are covered.' },
+];
+
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+---
+<BaseLayout
+  title="Find a Licensed Electrician at Lake of the Ozarks | LOZ Electrical"
+  description="One call, one licensed Lake of the Ozarks electrician, zero spam. Free local matching for dock wiring, panels, generators, repairs, and more — cove to cove."
+  canonical="/"
+  jsonLd={jsonLd}
+>
+  <section class="hero-home full" style="margin:0 -1.1rem;padding-left:1.1rem;padding-right:1.1rem;">
+    <div class="wrap" style="padding:0;">
+      <h1>One call. The right Lake electrician.</h1>
+      <p>Dock wiring, dead outlets, panel upgrades, generators — we match Lake of the Ozarks
+      homeowners with independent, licensed local electricians who actually answer. Free, one
+      contractor per job, zero spam.</p>
+      <div class="cta-row">
+        <a class="btn btn--call" href={`tel:${SITE.trackingTel}`}>Call {SITE.trackingTelDisplay}</a>
+        <a class="btn btn--text" href={`sms:${SITE.textTel}`}>Text a photo</a>
+        <a class="btn btn--form" href="/contact/">Request a quote</a>
+      </div>
+      <p class="micro-disclosure">{SITE.disclosureShort}</p>
+    </div>
+  </section>
+
+  <section class="full">
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="card"><h3>1. Call or text</h3><p>Tell us what's going on. A photo of the panel, the dock, or the problem spot does half the diagnosis before anyone drives anywhere.</p></div>
+      <div class="card"><h3>2. We match you</h3><p>Your job goes to one licensed local electrician who fits it — dock specialist, generator installer, troubleshooter — not to a bidding list.</p></div>
+      <div class="card"><h3>3. They do the work</h3><p>You deal with the contractor directly on quote, schedule, and the job. Our matching is free to you, start to finish.</p></div>
+    </div>
+  </section>
+
+  <div class="safety full">
+    <strong>Dock safety comes first at this lake.</strong> If anyone ever feels a tingle in the
+    water near a dock: get them out moving <em>away</em> from the dock, don't jump in after
+    them, kill the shore power, call 911. Then read our
+    <a href="/dock-electrical-safety/">dock electrical safety guide</a> — what electric shock
+    drowning is, the warning signs, and how inspections prevent it.
+  </div>
+
+  <section class="full">
+    <h2>What we arrange</h2>
+    <div class="grid">
+      {services.map((s) => (
+        <a class="card" href={`/services/${s.data.slug}/`}>
+          <h3>{s.data.title}</h3>
+          <p>{s.data.metaDescription.slice(0, 105)}…</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="full">
+    <h2>Cove to cove — where we work</h2>
+    <p>
+      {locations.map((l) => <a class="mm-chip" href={`/locations/${l.data.slug}/`}>{l.data.town}</a>)}
+    </p>
+    <p>Plus Gravois Mills, Rocky Mount, Kaiser, Roach, Climax Springs, Greenview, Brumley, and
+    every cove between. <a href="/locations/">See the full service area →</a></p>
+  </section>
+
+  <OneCall />
+
+  <section class="full">
+    <h2>Why homeowners use us</h2>
+    <p><strong>Because getting an electrician to call back at this lake is the hard part.</strong>
+    Everyone here has the story — three voicemails, two weeks, no truck. We keep a short bench of
+    independent, licensed electricians who do this work every week, we know who has room on the
+    schedule, and we make one match instead of selling your number to five bidders. Our family
+    has been at this lake for four generations — grandparents in the water-and-sewer business,
+    a father building custom homes here today — and this service runs on that same principle:
+    know the good contractors, connect your neighbors, don't waste anyone's time.</p>
+    <p><a href="/about/">How we vet the electricians we refer →</a></p>
+  </section>
+
+  <section class="faq full">
+    <h2>Straight answers</h2>
+    {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </section>
+</BaseLayout>

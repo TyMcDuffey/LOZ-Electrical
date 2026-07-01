@@ -1,0 +1,144 @@
+---
+import { SITE } from '../config/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  breadcrumbs?: { name: string; url: string }[];
+  jsonLd?: object[];
+  noindex?: boolean;
+}
+const { title, description, canonical, breadcrumbs = [], jsonLd = [], noindex = false } = Astro.props;
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': SITE.schemaType, // Organization — deliberately not Electrician (referral model)
+  name: SITE.brand,
+  url: SITE.url,
+  telephone: SITE.trackingTel,
+  description: SITE.tagline,
+  areaServed: SITE.areaServed.map((t) => ({ '@type': 'Place', name: `${t}, MO` })),
+};
+const breadcrumbSchema = breadcrumbs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((b, i) => ({
+        '@type': 'ListItem', position: i + 1, name: b.name, item: SITE.url + b.url,
+      })),
+    }
+  : null;
+const schemas = [orgSchema, breadcrumbSchema, ...jsonLd].filter(Boolean);
+
+const services = [
+  ['Dock Wiring', '/services/dock-wiring/'],
+  ['Panel Upgrades', '/services/panel-upgrades/'],
+  ['Generators', '/services/generator-installation/'],
+  ['EV Chargers', '/services/ev-charger-installation/'],
+  ['Vacation Rental', '/services/vacation-rental-electrical/'],
+  ['Inspections', '/services/electrical-inspections/'],
+  ['New Construction', '/services/new-construction-wiring/'],
+  ['Repair', '/services/electrical-repair/'],
+];
+const towns = [
+  ['Osage Beach', '/locations/osage-beach/'], ['Lake Ozark', '/locations/lake-ozark/'],
+  ['Camdenton', '/locations/camdenton/'], ['Sunrise Beach', '/locations/sunrise-beach/'],
+  ['Four Seasons', '/locations/four-seasons/'], ['Laurie', '/locations/laurie/'],
+  ['Linn Creek', '/locations/linn-creek/'], ['Eldon', '/locations/eldon/'],
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={SITE.url + canonical} />
+  {noindex && <meta name="robots" content="noindex,follow" />}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={SITE.url + canonical} />
+  <!-- TODO(build-tranche-2): self-host Barlow Semi Condensed woff2 for CWV; Google Fonts link for now -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+</head>
+<body>
+  <a class="skip-nav" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap">
+      <a href="/" class="brand">LOZ<span class="bolt">⚡</span>Electrical</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav class="primary" id="primary-nav" aria-label="Primary">
+        <a href="/services/">Services</a>
+        <a href="/dock-electrical-safety/">Dock Safety</a>
+        <a href="/locations/">Areas</a>
+        <a href="/costs/">Costs</a>
+        <a href="/about/">About</a>
+        <a class="cta-call" href={`tel:${SITE.trackingTel}`}>Call {SITE.trackingTelDisplay}</a>
+      </nav>
+    </div>
+  </header>
+
+  {breadcrumbs.length > 0 && (
+    <div class="wrap">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <a href="/">Home</a>
+        {breadcrumbs.map((b, i) => (
+          <>
+            <span class="sep">›</span>
+            {i === breadcrumbs.length - 1 ? <span>{b.name}</span> : <a href={b.url}>{b.name}</a>}
+          </>
+        ))}
+      </nav>
+    </div>
+  )}
+
+  <main id="main" class="wrap"><slot /></main>
+
+  <div class="sticky-call" role="complementary" aria-label="Contact options">
+    <a href={`tel:${SITE.trackingTel}`}>📞 Call now</a>
+    <a href={`sms:${SITE.textTel}`}>💬 Text a photo</a>
+  </div>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h4>Services</h4>
+          <ul>{services.map(([n, u]) => <li><a href={u}>{n}</a></li>)}</ul>
+        </div>
+        <div>
+          <h4>Service area</h4>
+          <ul>{towns.map(([n, u]) => <li><a href={u}>{n}</a></li>)}</ul>
+        </div>
+        <div>
+          <h4>{SITE.brand}</h4>
+          <ul>
+            <li><a href={`tel:${SITE.trackingTel}`}>{SITE.trackingTelDisplay}</a></li>
+            <li><a href="/contact/">Get a quote</a></li>
+            <li><a href="/dock-electrical-safety/">Dock electrical safety</a></li>
+            <li><a href="/about/">How our referrals work</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="disclosure">{SITE.disclosure} Serving the Lake of the Ozarks region — Camden, Miller, and Morgan counties, Missouri.</p>
+    </div>
+  </footer>
+
+  <script>
+    const t = document.querySelector('.nav-toggle');
+    const nav = document.getElementById('primary-nav');
+    t?.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      t.setAttribute('aria-expanded', String(open));
+    });
+  </script>
+</body>
+</html>

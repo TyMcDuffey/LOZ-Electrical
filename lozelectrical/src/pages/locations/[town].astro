@@ -1,0 +1,114 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LeadCTA from '../../components/LeadCTA.astro';
+import OneCall from '../../components/OneCall.astro';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const locations = await getCollection('locations');
+  return locations.map((entry) => ({ params: { town: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const services = await Promise.all(data.relevantServices.map((r) => getEntry(r)));
+const neighbors = await Promise.all(data.neighbors.map((r) => getEntry(r)));
+const combos = await getCollection('serviceLocations', (c) => c.data.location.id === entry.id);
+const comboLinks = await Promise.all(
+  combos.map(async (c) => {
+    const svc = await getEntry(c.data.service);
+    return { title: svc.data.title, url: `/services/${svc.data.slug}/${data.slug}/` };
+  })
+);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org', '@type': 'Service',
+    name: `Electrician referrals in ${data.town}, MO`,
+    areaServed: { '@type': 'Place', name: `${data.town}, MO` },
+    provider: { '@type': 'Organization', name: SITE.brand, url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: data.faqs.map((f) => ({
+      '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<BaseLayout
+  title={data.metaTitle}
+  description={data.metaDescription}
+  canonical={`/locations/${data.slug}/`}
+  jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'Service Area', url: '/locations/' }, { name: data.town, url: `/locations/${data.slug}/` }]}
+>
+  <section class="hero">
+    <h1>Find a Licensed Electrician in {data.town}, MO</h1>
+    <div class="cta-row">
+      <a class="btn btn--call" href={`tel:${SITE.trackingTel}`}>Call {SITE.trackingTelDisplay}</a>
+      <a class="btn btn--text" href={`sms:${SITE.textTel}`}>Text a photo</a>
+      <a class="btn btn--form" href="/contact/">Request a quote</a>
+    </div>
+    <p class="micro-disclosure" style="color:#5b7278">{SITE.disclosureShort}</p>
+  </section>
+
+  <section class="local-intro"><p>{data.localIntro}</p></section>
+
+  <section class="common-jobs">
+    <h2>Common electrical work in {data.town}</h2>
+    {data.commonJobs.map((j) => (
+      <div class="job"><h3>{j.job}</h3><p>{j.whyHere}</p></div>
+    ))}
+  </section>
+
+  <section class="permits">
+    <h2>Permits &amp; inspections in {data.town}</h2>
+    <p>
+      <strong>{data.permitAuthority.name}</strong> — {data.permitAuthority.phone}
+      {data.permitAuthority.url && <> · <a href={data.permitAuthority.url}>{new URL(data.permitAuthority.url).hostname}</a></>}
+    </p>
+    {data.permitAuthority.notes && <p>{data.permitAuthority.notes}</p>}
+    <p class="verify">
+      Requirements change and jurisdiction lines surprise people — always confirm with your
+      building authority before work begins. <em>Last verified: {data.permitAuthority.verifiedDate}.</em>
+    </p>
+  </section>
+
+  {data.anchoredSections?.map((s) => (
+    <section id={s.anchor}><h2>{s.name}</h2><p>{s.body}</p></section>
+  ))}
+
+  <article class="body"><Content /></article>
+
+  <section class="services-here">
+    <h2>Popular services in {data.town}</h2>
+    <div class="grid">
+      {services.map((svc) => (
+        <a class="card" href={`/services/${svc.data.slug}/`}>
+          <h3>{svc.data.title}</h3>
+          <p>{svc.data.metaDescription.slice(0, 90)}…</p>
+        </a>
+      ))}
+    </div>
+    {comboLinks.length > 0 && (
+      <p>{comboLinks.map((c) => <a class="mm-chip" href={c.url}>{c.title} in {data.town}</a>)}</p>
+    )}
+  </section>
+
+  <OneCall />
+
+  <section class="faq">
+    <h2>{data.town} questions</h2>
+    {data.faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </section>
+
+  <section class="neighbors">
+    <h2>Nearby areas</h2>
+    <p>{neighbors.map((n) => <a class="mm-chip" href={`/locations/${n.data.slug}/`}>{n.data.town}</a>)}</p>
+  </section>
+
+  <LeadCTA town={data.town} />
+</BaseLayout>

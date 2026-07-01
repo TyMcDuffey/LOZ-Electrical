@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OneCall from '../components/OneCall.astro';
+import { SITE } from '../config/site';
+const towns = ['Osage Beach','Lake Ozark','Camdenton','Sunrise Beach','Four Seasons','Laurie','Linn Creek','Eldon','Gravois Mills','Rocky Mount','Kaiser','Roach','Climax Springs','Greenview','Brumley','Other / not sure'];
+const services = ['Dock wiring / boat lift','Electrical repair / troubleshooting','Panel upgrade','Generator','EV charger','Hot tub / vacation rental','Inspection / insurance letter','New construction / remodel','Something else'];
+---
+<BaseLayout
+  title="Get a Quote — LOZ Electrical | Lake of the Ozarks"
+  description="Call, text a photo, or send the form — we match your Lake of the Ozarks electrical job with one licensed local electrician, free. No spam, no bidding lists."
+  canonical="/contact/"
+  breadcrumbs={[{ name: 'Contact', url: '/contact/' }]}
+>
+  <section class="hero">
+    <h1>Get matched with a Lake electrician</h1>
+    <p class="value-prop">Fastest: call or text. A photo of the panel, the dock, or the problem
+    spot does half the diagnosis before anyone drives anywhere.</p>
+    <div class="cta-row">
+      <a class="btn btn--call" href={`tel:${SITE.trackingTel}`}>Call {SITE.trackingTelDisplay}</a>
+      <a class="btn btn--text" href={`sms:${SITE.textTel}`}>Text a photo</a>
+    </div>
+    <p class="micro-disclosure" style="color:#5b7278">{SITE.disclosureShort}</p>
+  </section>
+
+  <div id="sent-banner" class="one-call" style="display:none;border-color:var(--water);">
+    <strong>Got it — you're in the queue.</strong>
+    <p style="margin:.4rem 0 0;">We're on your match now. Expect contact from us or the
+    electrician shortly; if it's urgent, calling is always faster than the form.</p>
+  </div>
+
+  <h2>Or send the details</h2>
+  <form class="quote" method="POST" action="/api/quote">
+    <label for="name">Name</label>
+    <input id="name" name="name" required autocomplete="name" />
+    <label for="phone">Phone (call or text)</label>
+    <input id="phone" name="phone" type="tel" required autocomplete="tel" />
+    <label for="town">Where's the property?</label>
+    <select id="town" name="town" required>
+      {towns.map((t) => <option value={t}>{t}</option>)}
+    </select>
+    <label for="service">What kind of work?</label>
+    <select id="service" name="service" required>
+      {services.map((s) => <option value={s}>{s}</option>)}
+    </select>
+    <label for="message">What's going on? (a sentence or two is plenty)</label>
+    <textarea id="message" name="message" rows="4"></textarea>
+    <button class="btn btn--call" type="submit">Request my match</button>
+    <p class="micro-disclosure" style="color:#5b7278">Your info goes to us and then to one
+    licensed electrician matched to this job — never to a bidding list. {SITE.disclosureShort}</p>
+  </form>
+
+  <h2>What happens next — honestly</h2>
+  <p>A real local reads your request (no call center, no routing tree). We match it with one
+  licensed electrician who fits the work and has room on the schedule, and you hear from us or
+  them directly. In season, same-day contact is the goal and we'll always tell you the truth
+  about timing; a genuinely dangerous situation — anything hot, sparking, or a tingle at the
+  dock — should be a phone call and a shut-off breaker, not a form.</p>
+
+  <OneCall />
+
+  <script>
+    if (new URLSearchParams(location.search).get('sent') === '1') {
+      document.getElementById('sent-banner').style.display = 'block';
+      document.querySelector('form.quote')?.scrollIntoView === undefined ? null : null;
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LeadCTA from '../components/LeadCTA.astro';
+import OneCall from '../components/OneCall.astro';
+import { SITE } from '../config/site';
+
+const faqs = [
+  { q: 'What is electric shock drowning?', a: 'Electric shock drowning (ESD) happens when electrical current leaking into the water — usually from faulty dock wiring or a boat — passes through a swimmer. Even small amounts of current can paralyze muscles so a person cannot swim or call out, and they drown. It is invisible, silent, and preventable with sound wiring, modern ground-fault protection, and inspections.' },
+  { q: 'How much current in the water is dangerous?', a: 'Far less than most people imagine — well under what it takes to trip an ordinary breaker. Currents too small to feel on dry land can incapacitate a swimmer, which is why modern dock codes require ground-fault protection at very low trip thresholds and why "it never trips the breaker" means nothing about whether water near a dock is safe.' },
+  { q: 'Can I test the water around my dock myself?', a: 'No — please don\u2019t. Homeowner "tingle tests" and DIY meter dipping have gotten people killed, and a reading of zero at one moment proves nothing about the next. The safe versions of testing and diagnosis are jobs for a licensed electrician with proper equipment and procedures. Your job is the shore disconnect, the inspection schedule, and keeping swimmers away from a suspect dock.' },
+  { q: 'How often should a dock be inspected?', a: 'Annual inspection is the standard recommendation at Lake of the Ozarks, plus any time you buy or sell (dock inspections are a normal part of closings here), after major storms or flood events, and immediately if anyone ever reports a tingle. If you cannot remember the last inspection, that is your answer.' },
+  { q: 'Are boats a risk too?', a: 'Yes — a boat with a fault, plugged into shore power, can energize the water around it just like bad dock wiring can. That is one reason swimming around docks and marinas is a bad idea generally, and why shore-power connections deserve the same professional attention the dock itself gets.' },
+];
+
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+---
+<BaseLayout
+  title="Dock Electrical Safety at Lake of the Ozarks — ESD Guide"
+  description="Electric shock drowning explained for Lake of the Ozarks dock owners: emergency steps, warning signs, prevention, inspections, and the rules that keep swimmers safe."
+  canonical="/dock-electrical-safety/"
+  jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'Dock Electrical Safety', url: '/dock-electrical-safety/' }]}
+>
+  <section class="hero">
+    <h1>Dock Electrical Safety at the Lake</h1>
+    <p class="value-prop">Electric shock drowning is the danger this lake taught the country to
+    take seriously. Here's what it is, how to respond, and how to make sure your dock never
+    causes it — written for dock owners, renters, and buyers.</p>
+  </section>
+
+  <div class="safety">
+    <strong>If someone in the water feels a shock or tingle — act now:</strong>
+    <ol style="margin:.5rem 0 .3rem;">
+      <li><strong>Shout for everyone to get out, moving <em>away</em> from the dock</strong> — current is strongest near the source.</li>
+      <li><strong>Do not jump in after them.</strong> Would-be rescuers become victims in ESD incidents. Reach or throw from the dock or shore if you must.</li>
+      <li><strong>Kill the power</strong> at the dock's shore disconnect or the breaker feeding the dock.</li>
+      <li><strong>Call 911.</strong></li>
+    </ol>
+    Then keep everyone out of the water until a licensed electrician has inspected the dock.
+    A tingle is never a quirk. It is the warning.
+  </div>
+
+  <h2>What electric shock drowning is</h2>
+  <p>ESD happens when electrical current leaks into the water — from damaged dock wiring, a
+  failed connection, missing ground-fault protection, or a faulty boat on shore power — and
+  passes through a swimmer's body. The cruelty of it is the mechanism: currents far too small
+  to trip an ordinary breaker, sometimes too small to feel on dry land, can paralyze muscles in
+  water. A strong swimmer suddenly can't swim, can't grab a ladder, often can't even call out.
+  From shore it looks like an ordinary drowning, which is why ESD has historically been
+  undercounted — and why this lake, after its own painful history with it, became one of the
+  most safety-conscious dock communities anywhere.</p>
+
+  <h2>Warning signs your dock needs attention</h2>
+  <ul>
+    <li><strong>Anyone, ever, reports a tingle</strong> in the water, on a ladder, or touching the dock frame — the unmistakable sign, and it means stop swimming and call a licensed electrician now.</li>
+    <li><strong>Breakers or GFCIs that trip repeatedly</strong> — a device that keeps tripping is detecting a real fault, not being oversensitive.</li>
+    <li><strong>Corroded boxes, rusted covers, cracked insulation, or connections wrapped in tape</strong> anywhere on the dock.</li>
+    <li><strong>Extension cords doing permanent duty</strong> to lifts, fridges, or lights.</li>
+    <li><strong>Lights that dim or flicker when the lift runs</strong> — a sign of undersized or failing conductors.</li>
+    <li><strong>No documented inspection in memory</strong> — on an older dock, absence of evidence is the finding.</li>
+  </ul>
+
+  <h2>Prevention: what a safe dock has</h2>
+  <p><strong>Ground-fault protection sized for water, not just for wire.</strong> Modern dock
+  standards require ground-fault protection on the circuits feeding a dock at trip thresholds
+  dramatically stricter than a household breaker — designed to catch leakage current before it
+  reaches dangerous levels for swimmers — plus GFCI protection at receptacles. Older docks are
+  most likely to be missing exactly this layer, and adding it is the single highest-value
+  upgrade a legacy dock can get.</p>
+  <p><strong>Bonding.</strong> The dock's metal parts — frame, ladders, lift rails — connected
+  together so no piece of metal can sit at a different electrical potential than the water
+  around it. Invisible when right, lethal when wrong, and strictly a professional's job.</p>
+  <p><strong>A shore disconnect you can reach.</strong> One switch, on land, that kills the
+  whole dock. In an emergency you should not have to walk onto a possibly energized dock to
+  de-energize it.</p>
+  <p><strong>Weatherproof equipment, real circuits, no cords.</strong> Wet-location rated
+  boxes, covers, and fixtures; dedicated circuits for lifts and de-icers; extension cords
+  reserved for temporary use only.</p>
+  <p><strong>An inspection cadence.</strong> Annually, at purchase or sale, after major storms
+  or high-water events, and instantly on any report of a tingle.</p>
+
+  <h2>The rules, in plain English</h2>
+  <p>Two frameworks govern Lake dock electrical. The <strong>National Electrical Code</strong>
+  addresses docks and boatyards in Article 555 — ground-fault protection requirements, GFCI
+  receptacles, bonding, and wiring methods — with specifics that depend on which NEC edition
+  your jurisdiction enforces <em>[VERIFY current editions per jurisdiction before relying on
+  thresholds]</em>. Layered over that, <strong>Ameren Missouri's shoreline management
+  program</strong> permits dock structures on this lake, and its dock standards include
+  electrical requirements born directly from the Lake's safety history <em>[VERIFY current
+  Ameren requirements]</em>. Locally, the <strong>Lake of the Ozarks Association of Electrical
+  Contractors (LOZAEC)</strong> trains and certifies electricians specifically on dock
+  systems — one reason "does dock work every week" is a real credential here, and one of the
+  things we look for in the electricians we match for dock jobs.</p>
+
+  <h2>For renters and buyers</h2>
+  <p><strong>Renting a lake place?</strong> Ask when the dock was last electrically inspected
+  before anyone swims off it, look for the shore disconnect, and treat any tingle report as a
+  full stop. <strong>Buying?</strong> Make a dock electrical inspection part of your closing —
+  it's a normal ask at this lake — and see our
+  <a href="/services/electrical-inspections/">inspections page</a> for how that works inside a
+  contract timeline.</p>
+
+  <OneCall />
+
+  <section class="faq">
+    <h2>Dock safety questions</h2>
+    {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </section>
+
+  <p><a href="/services/dock-wiring/">Ready to get the dock evaluated or fixed? Start at dock
+  wiring &amp; boat lift electrical →</a></p>
+
+  <LeadCTA service="a dock inspection" />
+</BaseLayout>

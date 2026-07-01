@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LeadCTA from '../components/LeadCTA.astro';
+---
+<BaseLayout title="Page Not Found | LOZ Electrical" description="That page drifted off its mooring. Find electrical services, service areas, and dock safety info for Lake of the Ozarks here." canonical="/404/" noindex={true}>
+  <section class="hero">
+    <h1>That page drifted off its mooring</h1>
+    <p class="value-prop">No worries — everything useful is one click away.</p>
+  </section>
+  <ul>
+    <li><a href="/services/">All electrical services</a></li>
+    <li><a href="/services/dock-wiring/">Dock wiring &amp; boat lifts</a></li>
+    <li><a href="/dock-electrical-safety/">Dock electrical safety</a></li>
+    <li><a href="/locations/">Service area</a></li>
+    <li><a href="/contact/">Get a quote</a></li>
+  </ul>
+  <LeadCTA />
+</BaseLayout>

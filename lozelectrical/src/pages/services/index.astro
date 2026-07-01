@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LeadCTA from '../../components/LeadCTA.astro';
+const services = await getCollection('services');
+const order = ['dock-wiring','electrical-repair','panel-upgrades','generator-installation','electrical-inspections','vacation-rental-electrical','new-construction-wiring','ev-charger-installation'];
+services.sort((a,b) => order.indexOf(a.data.slug) - order.indexOf(b.data.slug));
+---
+<BaseLayout title="Electrical Services at Lake of the Ozarks | LOZ Electrical"
+  description="Dock wiring, panel upgrades, generators, EV chargers, inspections, rentals, and repair — matched to licensed Lake of the Ozarks electricians. Free local referrals."
+  canonical="/services/" breadcrumbs={[{ name: 'Services', url: '/services/' }]}>
+  <section class="hero">
+    <h1>Electrical Services at the Lake</h1>
+    <p class="value-prop">Every service below is handled by independent, licensed Lake of the
+    Ozarks electricians we match you with — free, one contractor per job, no spam. Start with
+    the service you need.</p>
+  </section>
+  <div class="grid full">
+    {services.map((s) => (
+      <a class="card" href={`/services/${s.data.slug}/`}>
+        <h3>{s.data.title}</h3>
+        <p>{s.data.metaDescription}</p>
+      </a>
+    ))}
+    <a class="card" href="/dock-electrical-safety/">
+      <h3>Dock Electrical Safety</h3>
+      <p>Electric shock drowning, inspection guidance, and what every Lake dock owner should know. Start here if anything ever felt "off" in the water.</p>
+    </a>
+  </div>
+  <LeadCTA />
+</BaseLayout>
